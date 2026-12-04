@@ -19,7 +19,7 @@ npm run dev
 ## GitHub Pages 배포
 
 ### 방법 1: GitHub Actions (권장)
-1. GitHub에 저장소를 만들고 `main` 브랜치에 push
+1. GitHub에 저장소를 만들고 `master` 브랜치에 push
 2. 저장소 **Settings → Pages → Source** 를 **GitHub Actions** 로 변경
 3. push할 때마다 `.github/workflows/deploy.yml` 이 자동으로 빌드·배포합니다
 4. 주소: `https://<사용자명>.github.io/<저장소명>/`
