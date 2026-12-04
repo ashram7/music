@@ -6,6 +6,9 @@ import SearchView from './views/SearchView'
 import LibraryView from './views/LibraryView'
 import SettingsView from './views/SettingsView'
 import SideMenu from './components/SideMenu'
+import MiniPlayer from './components/MiniPlayer'
+import ArtistView from './views/ArtistView'
+import AlbumView from './views/AlbumView'
 import { HomeIcon, MyIcon, SearchIcon, SettingIcon } from './components/icons/NavIcons'
 import { MOODS, DEFAULT_THEME } from './data/moods'
 import { searchByKeyword, searchMoodSongs } from './api/itunes'
@@ -51,6 +54,8 @@ export default function App() {
   const [favorites, setFavorites] = useLocalStorage('mood-music:favorites', [])
   const [volume, setVolume] = useLocalStorage('mood-music:volume', 0.7)
   const [tab, setTab] = useState('home')
+  // 가수·앨범 상세 화면 스택: [{ type: 'artist', artistId, artistName } | { type: 'album', collectionId }]
+  const [details, setDetails] = useState([])
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = useCallback(() => setMenuOpen(false), [])
   const { mode: themeMode, setMode: setThemeMode } = useTheme()
@@ -90,7 +95,31 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // 상세 화면은 브라우저 기록에 쌓아서 뒤로 가기(휴대폰 뒤로 버튼 포함)로 닫히게 함
+  useEffect(() => {
+    const onPop = (e) => {
+      setDetails((d) => d.slice(0, e.state?.detailDepth ?? 0))
+      window.scrollTo({ top: 0 })
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+
+  const openDetail = (d) => {
+    const depth = details.length + 1
+    window.history.pushState({ detailDepth: depth }, '')
+    setDetails((list) => [...list, d])
+    window.scrollTo({ top: 0 })
+  }
+  const closeDetail = () => window.history.back()
+  const openArtist = (song) => openDetail({ type: 'artist', artistId: song.artistId, artistName: song.artist })
+  const openAlbum = (album) => openDetail({ type: 'album', collectionId: album.id })
+
   const goTab = (id) => {
+    if (details.length) {
+      window.history.go(-details.length)
+      setDetails([])
+    }
     setTab(id)
     window.scrollTo({ top: 0 })
   }
@@ -112,10 +141,11 @@ export default function App() {
     [setFavorites, moodId],
   )
 
-  const shared = { player, favoriteIds, onToggleFavorite: toggleFavorite }
+  const shared = { player, favoriteIds, onToggleFavorite: toggleFavorite, onArtist: openArtist }
+  const detail = details[details.length - 1]
 
   return (
-    <div className="app">
+    <div className={`app ${player.current ? 'has-player' : ''}`}>
       <header className="app-header">
         <div className="header-inner">
           <button type="button" className="logo" onClick={() => goTab('home')} aria-label="Mood Music 홈">
@@ -137,7 +167,13 @@ export default function App() {
       </header>
 
       <main>
-        {tab === 'home' && (
+        {detail?.type === 'artist' && (
+          <ArtistView key={`a${details.length}`} artistId={detail.artistId} artistName={detail.artistName} onBack={closeDetail} onAlbum={openAlbum} {...shared} />
+        )}
+        {detail?.type === 'album' && (
+          <AlbumView key={`b${details.length}`} collectionId={detail.collectionId} onBack={closeDetail} onArtist={openArtist} {...shared} />
+        )}
+        {!detail && tab === 'home' && (
           <HomeView
             mood={mood}
             terms={terms}
@@ -149,7 +185,7 @@ export default function App() {
             {...shared}
           />
         )}
-        {tab === 'search' && (
+        {!detail && tab === 'search' && (
           <SearchView
             query={query}
             onQuery={setQuery}
@@ -160,8 +196,8 @@ export default function App() {
             {...shared}
           />
         )}
-        {tab === 'library' && <LibraryView favorites={favorites} onGoHome={() => goTab('home')} {...shared} />}
-        {tab === 'settings' && (
+        {!detail && tab === 'library' && <LibraryView favorites={favorites} onGoHome={() => goTab('home')} {...shared} />}
+        {!detail && tab === 'settings' && (
           <SettingsView
             volume={volume}
             onVolume={setVolume}
@@ -177,6 +213,8 @@ export default function App() {
           />
         )}
       </main>
+
+      <MiniPlayer player={player} onArtist={openArtist} />
 
       <SideMenu
         open={menuOpen}

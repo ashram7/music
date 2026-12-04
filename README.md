@@ -9,7 +9,8 @@
 - 내 음악: 즐겨찾기 (LocalStorage 저장), 감정별로 보기
 - 설정: 화면 테마(밝은 모드 / 다크 모드 / 자동), 미리듣기 볼륨, 즐겨찾기 전체 삭제
 - 헤더 오른쪽 햄버거 메뉴: 탭 이동, 기분으로 바로 듣기, 화면 테마 전환
-- 30초 미리듣기 (한 번에 한 곡, 진행 바 표시)
+- 30초 미리듣기 + **연속 재생**: 곡을 누르면 그 목록이 이어서 자동 재생, 화면 하단 재생 바(이전/재생/다음/닫기), 잠금 화면 제어
+- **가수·앨범 상세**: 곡 카드에서 가수 이름을 누르면 인기 곡·앨범·싱글(iTunes Lookup API), 앨범을 누르면 수록곡. 브라우저 뒤로 가기 지원
 - 감정에 따라 상단 띠·주색·배경 색이 부드럽게 전환 (기본 오렌지)
 
 ## 디자인
@@ -43,12 +44,12 @@ npm run deploy
 ## 구조
 ```
 src/
-├─ api/itunes.js            # iTunes Search API 호출 (fetch, 실패 시 JSONP)
+├─ api/itunes.js            # iTunes Search·Lookup API 호출 (fetch, 실패 시 JSONP)
 ├─ data/moods.js            # 감정별 키워드·테마 색·아이콘 세트
-├─ hooks/                   # useLocalStorage, useAudioPlayer, useTheme
-├─ components/              # Logo, SideMenu, ThemeSwitch, MoodSelector, SongGrid, SongCard, EmptyState
+├─ hooks/                   # useLocalStorage, useAudioPlayer(재생 대기열), useTheme, useLoader
+├─ components/              # Logo, SideMenu, ThemeSwitch, MiniPlayer, MoodSelector, SongGrid, SongCard, SongList, AlbumGrid, EmptyState
 │  └─ icons/                # MoodIcons(감정 아이콘 A/B/C), LogoMarks(로고 01~05), NavIcons(Figma 하단바 아이콘)
-├─ views/                   # HomeView, SearchView, LibraryView, SettingsView
+├─ views/                   # HomeView, SearchView, LibraryView, SettingsView, ArtistView, AlbumView
 ├─ picker/                  # 감정 아이콘·로고 시안 비교 페이지 (개발용)
 ├─ App.jsx
 └─ index.css

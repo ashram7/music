@@ -1,9 +1,9 @@
-import { AlertCircle, Search, SearchX } from 'lucide-react'
+import { AlertCircle, ListMusic, Search, SearchX } from 'lucide-react'
 import SongGrid from '../components/SongGrid'
 import EmptyState from '../components/EmptyState'
 
 // 검색: Figma 홈의 밑줄형 검색창
-export default function SearchView({ query, onQuery, onSubmit, results, status, error, player, favoriteIds, onToggleFavorite }) {
+export default function SearchView({ query, onQuery, onSubmit, results, status, error, player, favoriteIds, onToggleFavorite, onArtist }) {
   return (
     <>
       <section className="band">
@@ -40,10 +40,12 @@ export default function SearchView({ query, onQuery, onSubmit, results, status, 
         {status === 'done' && results.length > 0 && (
           <>
             <div className="section-head">
-              <h2>검색 결과</h2>
-              <span className="muted">{results.length}곡</span>
+              <h2>검색 결과 <span className="muted">{results.length}곡</span></h2>
+              <button type="button" className="btn btn-sm btn-primary" onClick={() => player.playAll(results)}>
+                <ListMusic size={18} aria-hidden="true" /> 연속 재생
+              </button>
             </div>
-            <SongGrid songs={results} player={player} favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite} />
+            <SongGrid songs={results} player={player} favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite} onArtist={onArtist} />
           </>
         )}
       </div>

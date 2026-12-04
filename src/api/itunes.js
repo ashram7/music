@@ -1,4 +1,6 @@
-const ENDPOINT = 'https://itunes.apple.com/search'
+const BASE = 'https://itunes.apple.com'
+// 한국(KR) 스토어는 음악 결과가 0건이라 US 스토어 사용 (한글 검색어도 지원)
+const COUNTRY = 'US'
 const HANGUL = /[가-힣]/
 const KOREAN_GENRES = new Set(['K-Pop', 'Trot'])
 
@@ -19,7 +21,27 @@ function toSong(item) {
     previewUrl: item.previewUrl,
     trackUrl: item.trackViewUrl,
     genre: item.primaryGenreName,
+    artistId: item.artistId,
+    collectionId: item.collectionId,
+    trackNumber: item.trackNumber,
+    discNumber: item.discNumber,
+    durationMs: item.trackTimeMillis,
     isKorean: isKoreanItem(item),
+  }
+}
+
+function toAlbum(item) {
+  return {
+    id: item.collectionId,
+    name: item.collectionName,
+    artist: item.artistName,
+    artistId: item.artistId,
+    artwork: item.artworkUrl100?.replace('100x100bb', '600x600bb'),
+    year: item.releaseDate?.slice(0, 4),
+    releaseDate: item.releaseDate,
+    trackCount: item.trackCount,
+    genre: item.primaryGenreName,
+    url: item.collectionViewUrl,
   }
 }
 
@@ -51,29 +73,84 @@ function jsonp(url) {
   })
 }
 
-export async function searchSongs(term, { limit = 24, signal } = {}) {
-  const params = new URLSearchParams({
-    term,
-    media: 'music',
-    entity: 'song',
-    limit: String(limit),
-    // 한국(KR) 스토어는 음악 검색 결과가 0건이라 US 스토어 사용 (한글 검색어도 지원)
-    country: 'US',
-  })
-  const url = `${ENDPOINT}?${params}`
-
-  let data
+// fetch 우선, 실패하면 JSONP로 재시도
+async function request(path, params, signal) {
+  const url = `${BASE}/${path}?${new URLSearchParams({ ...params, country: COUNTRY })}`
   try {
     const res = await fetch(url, { signal })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    data = await res.json()
+    return await res.json()
   } catch (err) {
     if (err.name === 'AbortError') throw err
-    data = await jsonp(url)
+    return jsonp(url)
   }
+}
 
+export async function searchSongs(term, { limit = 24, signal } = {}) {
+  const data = await request('search', { term, media: 'music', entity: 'song', limit: String(limit) }, signal)
   // 미리듣기가 있는 곡만
   return (data.results ?? []).filter((item) => item.previewUrl && item.trackId).map(toSong)
+}
+
+/** 가수 이름으로 artistId 찾기 (예전에 저장한 즐겨찾기처럼 artistId가 없을 때) */
+export async function findArtistId(name, { signal } = {}) {
+  const data = await request('search', { term: name, entity: 'musicArtist', limit: '5' }, signal)
+  const list = data.results ?? []
+  const exact = list.find((a) => a.artistName?.toLowerCase() === name.toLowerCase())
+  return (exact ?? list[0])?.artistId ?? null
+}
+
+/** 가수 상세 (Lookup API): 가수 정보 + 인기 곡 + 앨범 */
+export async function lookupArtist(artistId, { signal } = {}) {
+  const [songData, albumData] = await Promise.all([
+    request('lookup', { id: String(artistId), entity: 'song', limit: '50' }, signal),
+    request('lookup', { id: String(artistId), entity: 'album', limit: '100' }, signal),
+  ])
+  const info = songData.results?.find((r) => r.wrapperType === 'artist') ?? albumData.results?.find((r) => r.wrapperType === 'artist')
+  if (!info) throw new Error('가수 정보를 찾을 수 없어요.')
+
+  const seen = new Set()
+  const songs = (songData.results ?? [])
+    .filter((r) => r.wrapperType === 'track' && r.trackId && !seen.has(r.trackId) && seen.add(r.trackId))
+    .map(toSong)
+
+  // 괄호 속 버전 표기(커버·리믹스·디럭스 등)와 '- Single/EP'만 다른 중복은 하나만 남기고 최신순
+  const names = new Set()
+  const all = (albumData.results ?? [])
+    .filter((r) => r.wrapperType === 'collection' && r.collectionId)
+    .sort((a, b) => (b.releaseDate ?? '').localeCompare(a.releaseDate ?? ''))
+    .filter((r) => {
+      const key = (r.collectionName ?? '')
+        .toLowerCase()
+        .replace(/\(.*?\)|\[.*?\]/g, '')
+        .replace(/-\s*(single|ep)\s*$/, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+      return !names.has(key) && names.add(key)
+    })
+    .map(toAlbum)
+  // 5곡 이상은 앨범, 그 밖은 싱글·EP
+  const albums = all.filter((a) => (a.trackCount ?? 0) >= 5)
+  const singles = all.filter((a) => (a.trackCount ?? 0) < 5)
+
+  return {
+    artist: { id: info.artistId, name: info.artistName, genre: info.primaryGenreName, url: info.artistLinkUrl, isKorean: isKoreanItem(info) },
+    songs,
+    albums,
+    singles,
+  }
+}
+
+/** 앨범 상세 (Lookup API): 앨범 정보 + 수록곡 */
+export async function lookupAlbum(collectionId, { signal } = {}) {
+  const data = await request('lookup', { id: String(collectionId), entity: 'song' }, signal)
+  const info = data.results?.find((r) => r.wrapperType === 'collection')
+  if (!info) throw new Error('앨범 정보를 찾을 수 없어요.')
+  const tracks = (data.results ?? [])
+    .filter((r) => r.wrapperType === 'track' && r.trackId)
+    .sort((a, b) => (a.discNumber ?? 1) - (b.discNumber ?? 1) || (a.trackNumber ?? 0) - (b.trackNumber ?? 0))
+    .map(toSong)
+  return { album: toAlbum(info), tracks }
 }
 
 /**

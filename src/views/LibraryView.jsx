@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
-import { Heart } from 'lucide-react'
+import { Heart, ListMusic } from 'lucide-react'
 import SongGrid from '../components/SongGrid'
 import EmptyState from '../components/EmptyState'
 import { MoodIcon } from '../components/icons/MoodIcons'
 import { MOODS, MOOD_ICON_SET } from '../data/moods'
 
 // 내 음악: Figma 내서재(sub_1) 상단 요약 + 즐겨찾기 목록
-export default function LibraryView({ favorites, player, favoriteIds, onToggleFavorite, onGoHome }) {
+export default function LibraryView({ favorites, player, favoriteIds, onToggleFavorite, onArtist, onGoHome }) {
   const [filter, setFilter] = useState('all')
   const korean = favorites.filter((s) => s.isKorean).length
   const moodsUsed = useMemo(() => MOODS.filter((m) => favorites.some((s) => s.mood === m.id)), [favorites])
@@ -47,7 +47,13 @@ export default function LibraryView({ favorites, player, favoriteIds, onToggleFa
                 ))}
               </div>
             )}
-            <SongGrid songs={list} player={player} favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite} />
+            <div className="section-head">
+              <h2>즐겨찾기 <span className="muted">{list.length}곡</span></h2>
+              <button type="button" className="btn btn-sm btn-primary" onClick={() => player.playAll(list)} disabled={!list.length}>
+                <ListMusic size={18} aria-hidden="true" /> 연속 재생
+              </button>
+            </div>
+            <SongGrid songs={list} player={player} favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite} onArtist={onArtist} />
           </>
         )}
       </div>

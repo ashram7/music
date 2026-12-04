@@ -1,8 +1,8 @@
 import { Heart, Pause, Play } from 'lucide-react'
 
-export default function SongCard({ song, isPlaying, progress, isFavorite, onTogglePlay, onToggleFavorite }) {
+export default function SongCard({ song, isCurrent, isPlaying, progress, isFavorite, onTogglePlay, onToggleFavorite, onArtist }) {
   return (
-    <article className={`song-card ${isPlaying ? 'playing' : ''}`}>
+    <article className={`song-card ${isCurrent ? 'playing' : ''}`}>
       <div className="artwork">
         {song.isKorean && <span className="k-badge" title="한국 음악">K-POP</span>}
         <img src={song.artwork} alt={`${song.album ?? song.title} 앨범 커버`} loading="lazy" />
@@ -14,7 +14,7 @@ export default function SongCard({ song, isPlaying, progress, isFavorite, onTogg
         >
           {isPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" className="play-icon" />}
         </button>
-        {isPlaying && (
+        {isCurrent && (
           <div className="progress" aria-hidden="true">
             <div style={{ width: `${progress * 100}%` }} />
           </div>
@@ -23,7 +23,13 @@ export default function SongCard({ song, isPlaying, progress, isFavorite, onTogg
       <div className="song-info">
         <div className="song-text">
           <h3 title={song.title}>{song.title}</h3>
-          <p title={song.artist}>{song.artist}</p>
+          {onArtist ? (
+            <button type="button" className="artist-link" title={`${song.artist} 상세 보기`} onClick={() => onArtist(song)}>
+              {song.artist}
+            </button>
+          ) : (
+            <p title={song.artist}>{song.artist}</p>
+          )}
         </div>
         <button
           type="button"

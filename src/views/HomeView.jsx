@@ -1,4 +1,4 @@
-import { AlertCircle, Music, RefreshCw } from 'lucide-react'
+import { AlertCircle, ListMusic, Music, RefreshCw } from 'lucide-react'
 import MoodSelector from '../components/MoodSelector'
 import SongGrid from '../components/SongGrid'
 import EmptyState from '../components/EmptyState'
@@ -6,7 +6,7 @@ import { MoodIcon } from '../components/icons/MoodIcons'
 import { MOOD_ICON_SET } from '../data/moods'
 
 // 홈: 감정 선택(퀵메뉴) + 현재 감정 카드 + 추천 음악
-export default function HomeView({ mood, terms, songs, status, error, onSelectMood, onRefresh, player, favoriteIds, onToggleFavorite }) {
+export default function HomeView({ mood, terms, songs, status, error, onSelectMood, onRefresh, player, favoriteIds, onToggleFavorite, onArtist }) {
   const koreanCount = songs.filter((s) => s.isKorean).length
   return (
     <>
@@ -47,9 +47,14 @@ export default function HomeView({ mood, terms, songs, status, error, onSelectMo
             <div className="section-head">
               <h2>추천 음악</h2>
               {status === 'done' && songs.length > 0 && (
-                <span className="muted">{songs.length}곡 · 한국 음악 {koreanCount}곡 우선</span>
+                <button type="button" className="btn btn-sm btn-primary" onClick={() => player.playAll(songs)}>
+                  <ListMusic size={18} aria-hidden="true" /> 연속 재생
+                </button>
               )}
             </div>
+            {status === 'done' && songs.length > 0 && (
+              <p className="muted section-sub">{songs.length}곡 · 한국 음악 {koreanCount}곡 우선 · 곡을 누르면 이어서 자동 재생돼요</p>
+            )}
 
             {status === 'loading' && <div className="loading"><span className="spinner" />음악을 찾고 있어요...</div>}
             {status === 'error' && (
@@ -63,7 +68,7 @@ export default function HomeView({ mood, terms, songs, status, error, onSelectMo
               </EmptyState>
             )}
             {status === 'done' && songs.length > 0 && (
-              <SongGrid songs={songs} player={player} favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite} />
+              <SongGrid songs={songs} player={player} favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite} onArtist={onArtist} />
             )}
           </section>
         )}
