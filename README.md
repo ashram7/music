@@ -15,7 +15,7 @@
 
 ## 디자인
 - Figma 디자인의 레이아웃·수치(흰 카드 + 그림자, 알약형 버튼, 밑줄형 검색창, 72px 하단바, Noto Sans KR, 선 두께 1.8 아이콘, 노랑 강조색 `#ffc926`)를 오렌지 톤으로 적용
-- 로고: 05 무드 레코드(6가지 감정 색 LP판) — `src/components/icons/LogoMarks.jsx`, 파비콘 `public/favicon.svg`·`favicon-32.png`·`apple-touch-icon.png`
+- 로고: 01 헤드폰 노트(헤드폰 + 노란 음표) — `src/components/icons/LogoMarks.jsx`, 파비콘 `public/favicon.svg`·`favicon-32.png`·`apple-touch-icon.png`
 - 감정 아이콘: `src/components/icons/MoodIcons.jsx`의 B 세트(컬러 캐릭터)
 - 시안 비교 페이지(개발용, 배포 제외): `npm run dev` 후 `/icon-picker.html`(감정 아이콘 A/B/C), `/logo-picker.html`(로고 01~05)
 
