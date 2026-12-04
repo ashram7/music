@@ -41,7 +41,7 @@ export default function LibraryView({ favorites, player, favoriteIds, onToggleFa
                 </button>
                 {moodsUsed.map((m) => (
                   <button key={m.id} type="button" role="tab" aria-selected={filter === m.id} className={`chip ${filter === m.id ? 'active' : ''}`} onClick={() => setFilter(m.id)}>
-                    <MoodIcon mood={m.id} set={MOOD_ICON_SET[m.id]} size={20} color={filter === m.id ? '#fff' : m.primary} />
+                    <MoodIcon mood={m.id} set={MOOD_ICON_SET[m.id]} size={20} color={m.primary} />
                     {m.label}
                   </button>
                 ))}

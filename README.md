@@ -7,13 +7,16 @@
 - 홈: 6가지 감정(행복/슬픔/신남/평온/설렘/화남) 선택 → 한국 음악을 우선으로 30곡 추천, "다른 곡 추천"
 - 검색: 곡명·가수로 직접 검색 (한국 음악 우선)
 - 내 음악: 즐겨찾기 (LocalStorage 저장), 감정별로 보기
-- 설정: 미리듣기 볼륨, 즐겨찾기 전체 삭제
+- 설정: 화면 테마(밝은 모드 / 다크 모드 / 자동), 미리듣기 볼륨, 즐겨찾기 전체 삭제
+- 헤더 오른쪽 햄버거 메뉴: 탭 이동, 기분으로 바로 듣기, 화면 테마 전환
 - 30초 미리듣기 (한 번에 한 곡, 진행 바 표시)
 - 감정에 따라 상단 띠·주색·배경 색이 부드럽게 전환 (기본 오렌지)
 
 ## 디자인
 - Figma 디자인의 레이아웃·수치(흰 카드 + 그림자, 알약형 버튼, 밑줄형 검색창, 72px 하단바, Noto Sans KR, 선 두께 1.8 아이콘, 노랑 강조색 `#ffc926`)를 오렌지 톤으로 적용
-- 감정 아이콘: `src/components/icons/MoodIcons.jsx`의 C 세트(상징 듀오톤). 후보 A/B/C 비교는 `npm run dev` 후 `/icon-picker.html` (배포에는 포함되지 않음)
+- 로고: 05 무드 레코드(6가지 감정 색 LP판) — `src/components/icons/LogoMarks.jsx`, 파비콘 `public/favicon.svg`·`favicon-32.png`·`apple-touch-icon.png`
+- 감정 아이콘: `src/components/icons/MoodIcons.jsx`의 B 세트(컬러 캐릭터)
+- 시안 비교 페이지(개발용, 배포 제외): `npm run dev` 후 `/icon-picker.html`(감정 아이콘 A/B/C), `/logo-picker.html`(로고 01~05)
 
 ## 실행
 ```bash
@@ -42,11 +45,11 @@ npm run deploy
 src/
 ├─ api/itunes.js            # iTunes Search API 호출 (fetch, 실패 시 JSONP)
 ├─ data/moods.js            # 감정별 키워드·테마 색·아이콘 세트
-├─ hooks/                   # useLocalStorage, useAudioPlayer
-├─ components/              # MoodSelector, SongGrid, SongCard, EmptyState
-│  └─ icons/                # MoodIcons(감정 아이콘 A/B/C), NavIcons(Figma 하단바 아이콘)
+├─ hooks/                   # useLocalStorage, useAudioPlayer, useTheme
+├─ components/              # Logo, SideMenu, ThemeSwitch, MoodSelector, SongGrid, SongCard, EmptyState
+│  └─ icons/                # MoodIcons(감정 아이콘 A/B/C), LogoMarks(로고 01~05), NavIcons(Figma 하단바 아이콘)
 ├─ views/                   # HomeView, SearchView, LibraryView, SettingsView
-├─ picker/                  # 감정 아이콘 선택 페이지 (개발용)
+├─ picker/                  # 감정 아이콘·로고 시안 비교 페이지 (개발용)
 ├─ App.jsx
 └─ index.css
 ```

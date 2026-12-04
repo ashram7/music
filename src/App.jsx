@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Headphones } from 'lucide-react'
+import { Menu } from 'lucide-react'
+import Logo from './components/Logo'
 import HomeView from './views/HomeView'
 import SearchView from './views/SearchView'
 import LibraryView from './views/LibraryView'
 import SettingsView from './views/SettingsView'
+import SideMenu from './components/SideMenu'
 import { HomeIcon, MyIcon, SearchIcon, SettingIcon } from './components/icons/NavIcons'
 import { MOODS, DEFAULT_THEME } from './data/moods'
 import { searchByKeyword, searchMoodSongs } from './api/itunes'
 import { useLocalStorage } from './hooks/useLocalStorage'
 import { useAudioPlayer } from './hooks/useAudioPlayer'
+import { useTheme } from './hooks/useTheme'
 
 // Figma 하단바 구성(홈 · 검색 · 내서재 · 설정)을 음악 앱에 맞춤
 const TABS = [
@@ -48,6 +51,9 @@ export default function App() {
   const [favorites, setFavorites] = useLocalStorage('mood-music:favorites', [])
   const [volume, setVolume] = useLocalStorage('mood-music:volume', 0.7)
   const [tab, setTab] = useState('home')
+  const [menuOpen, setMenuOpen] = useState(false)
+  const closeMenu = useCallback(() => setMenuOpen(false), [])
+  const { mode: themeMode, setMode: setThemeMode } = useTheme()
   const [terms, setTerms] = useState(null) // { koTerm, term }
   const [query, setQuery] = useState('')
   const [rec, runRec] = useAsyncSearch()
@@ -113,16 +119,20 @@ export default function App() {
       <header className="app-header">
         <div className="header-inner">
           <button type="button" className="logo" onClick={() => goTab('home')} aria-label="Mood Music 홈">
-            <Headphones size={26} strokeWidth={2} aria-hidden="true" />
-            <span>Mood Music</span>
+            <Logo />
           </button>
-          <nav className="top-nav" aria-label="주요 메뉴">
-            {TABS.map(({ id, label, icon: Icon }) => (
-              <button key={id} type="button" className={tab === id ? 'active' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => goTab(id)}>
-                <Icon size={18} filled={tab === id} aria-hidden="true" /> {label}
-              </button>
-            ))}
-          </nav>
+          <div className="header-right">
+            <nav className="top-nav" aria-label="주요 메뉴">
+              {TABS.map(({ id, label, icon: Icon }) => (
+                <button key={id} type="button" className={tab === id ? 'active' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => goTab(id)}>
+                  <Icon size={18} filled={tab === id} aria-hidden="true" /> {label}
+                </button>
+              ))}
+            </nav>
+            <button type="button" className="icon-btn-light menu-btn" onClick={() => setMenuOpen(true)} aria-label="전체 메뉴 열기" aria-expanded={menuOpen} aria-controls="side-menu">
+              <Menu size={26} aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </header>
 
@@ -155,6 +165,8 @@ export default function App() {
           <SettingsView
             volume={volume}
             onVolume={setVolume}
+            themeMode={themeMode}
+            onTheme={setThemeMode}
             favoritesCount={favorites.length}
             onClearFavorites={() => {
               if (confirm('즐겨찾기를 모두 삭제할까요?')) {
@@ -165,6 +177,22 @@ export default function App() {
           />
         )}
       </main>
+
+      <SideMenu
+        open={menuOpen}
+        onClose={closeMenu}
+        tabs={TABS}
+        tab={tab}
+        onTab={goTab}
+        moodId={moodId}
+        onMood={(id) => {
+          goTab('home')
+          selectMood(id)
+        }}
+        favoritesCount={favorites.length}
+        themeMode={themeMode}
+        onTheme={setThemeMode}
+      />
 
       <nav className="bottom-nav" aria-label="하단 메뉴">
         {TABS.map(({ id, label, icon: Icon }) => (

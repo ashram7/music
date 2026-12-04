@@ -75,12 +75,12 @@ export const DEFAULT_THEME = {
 }
 
 // 감정 아이콘 디자인 (components/icons/MoodIcons.jsx의 A/B/C 세트)
-// 2026-12-04 icon-picker.html에서 전체 C(상징 듀오톤)로 확정
+// 2026-12-04 전체 B(컬러 캐릭터)로 변경 (이전: C 상징 듀오톤)
 export const MOOD_ICON_SET = {
-  happy: 'C',
-  sad: 'C',
-  energetic: 'C',
-  calm: 'C',
-  romantic: 'C',
-  angry: 'C',
+  happy: 'B',
+  sad: 'B',
+  energetic: 'B',
+  calm: 'B',
+  romantic: 'B',
+  angry: 'B',
 }

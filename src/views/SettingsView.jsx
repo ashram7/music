@@ -1,6 +1,7 @@
-import { Info, Trash2, Volume1, Volume2, VolumeX } from 'lucide-react'
+import { Info, Palette, Trash2, Volume1, Volume2, VolumeX } from 'lucide-react'
+import ThemeSwitch from '../components/ThemeSwitch'
 
-export default function SettingsView({ volume, onVolume, favoritesCount, onClearFavorites }) {
+export default function SettingsView({ volume, onVolume, themeMode, onTheme, favoritesCount, onClearFavorites }) {
   const VolIcon = volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2
   return (
     <>
@@ -11,6 +12,14 @@ export default function SettingsView({ volume, onVolume, favoritesCount, onClear
       </section>
 
       <div className="container settings">
+        <section className="card">
+          <h2 className="card-title"><Palette size={18} aria-hidden="true" /> 화면 테마</h2>
+          <ThemeSwitch mode={themeMode} onChange={onTheme} />
+          <p className="card-hint">
+            {themeMode === 'auto' ? '기기(시스템)의 밝기 설정에 맞춰 자동으로 바뀌어요.' : '선택한 테마가 이 브라우저에 저장돼요.'}
+          </p>
+        </section>
+
         <section className="card">
           <h2 className="card-title">미리듣기</h2>
           <label className="setting-row">
