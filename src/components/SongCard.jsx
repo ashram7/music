@@ -1,8 +1,10 @@
+import { Heart, Pause, Play } from 'lucide-react'
+
 export default function SongCard({ song, isPlaying, progress, isFavorite, onTogglePlay, onToggleFavorite }) {
   return (
     <article className={`song-card ${isPlaying ? 'playing' : ''}`}>
-      <div className="artwork-wrap">
-        {song.isKorean && <span className="k-badge" title="한국 음악">🇰🇷 K</span>}
+      <div className="artwork">
+        {song.isKorean && <span className="k-badge" title="한국 음악">K-POP</span>}
         <img src={song.artwork} alt={`${song.album ?? song.title} 앨범 커버`} loading="lazy" />
         <button
           type="button"
@@ -10,11 +12,11 @@ export default function SongCard({ song, isPlaying, progress, isFavorite, onTogg
           onClick={() => onTogglePlay(song)}
           aria-label={isPlaying ? `${song.title} 일시정지` : `${song.title} 미리듣기`}
         >
-          {isPlaying ? '❚❚' : '▶'}
+          {isPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" className="play-icon" />}
         </button>
         {isPlaying && (
           <div className="progress" aria-hidden="true">
-            <div className="progress-bar" style={{ width: `${progress * 100}%` }} />
+            <div style={{ width: `${progress * 100}%` }} />
           </div>
         )}
       </div>
@@ -30,7 +32,7 @@ export default function SongCard({ song, isPlaying, progress, isFavorite, onTogg
           aria-pressed={isFavorite}
           aria-label={isFavorite ? '즐겨찾기 해제' : '즐겨찾기 추가'}
         >
-          {isFavorite ? '♥' : '♡'}
+          <Heart size={22} fill={isFavorite ? 'currentColor' : 'none'} />
         </button>
       </div>
     </article>

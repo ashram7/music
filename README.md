@@ -3,12 +3,17 @@
 기분을 고르면 iTunes Search API로 어울리는 음악을 찾아 추천해 주는 React + Vite 웹앱입니다.
 
 ## 기능
-- 6가지 감정(행복/슬픔/신남/평온/설렘/화남) 선택 → 감정별 키워드로 음악 검색
-- 앨범 이미지, 곡명, 가수 이름을 카드로 표시
+- 하단 메뉴 4개: **홈 · 검색 · 내 음악 · 설정** (데스크톱에서는 상단 메뉴)
+- 홈: 6가지 감정(행복/슬픔/신남/평온/설렘/화남) 선택 → 한국 음악을 우선으로 30곡 추천, "다른 곡 추천"
+- 검색: 곡명·가수로 직접 검색 (한국 음악 우선)
+- 내 음악: 즐겨찾기 (LocalStorage 저장), 감정별로 보기
+- 설정: 미리듣기 볼륨, 즐겨찾기 전체 삭제
 - 30초 미리듣기 (한 번에 한 곡, 진행 바 표시)
-- 즐겨찾기 (LocalStorage 저장, 새로고침해도 유지)
-- 감정에 따라 배경 그라데이션 색상이 부드럽게 전환
-- "다른 곡 추천" 버튼으로 다른 키워드로 다시 검색
+- 감정에 따라 상단 띠·주색·배경 색이 부드럽게 전환 (기본 오렌지)
+
+## 디자인
+- Figma 디자인의 레이아웃·수치(흰 카드 + 그림자, 알약형 버튼, 밑줄형 검색창, 72px 하단바, Noto Sans KR, 선 두께 1.8 아이콘, 노랑 강조색 `#ffc926`)를 오렌지 톤으로 적용
+- 감정 아이콘: `src/components/icons/MoodIcons.jsx`의 C 세트(상징 듀오톤). 후보 A/B/C 비교는 `npm run dev` 후 `/icon-picker.html` (배포에는 포함되지 않음)
 
 ## 실행
 ```bash
@@ -36,10 +41,12 @@ npm run deploy
 ```
 src/
 ├─ api/itunes.js            # iTunes Search API 호출 (fetch, 실패 시 JSONP)
-├─ data/moods.js            # 감정별 키워드·색상
-├─ hooks/useLocalStorage.js # LocalStorage 동기화 훅
-├─ hooks/useAudioPlayer.js  # 미리듣기 오디오 관리
-├─ components/              # MoodSelector, SongGrid, SongCard
+├─ data/moods.js            # 감정별 키워드·테마 색·아이콘 세트
+├─ hooks/                   # useLocalStorage, useAudioPlayer
+├─ components/              # MoodSelector, SongGrid, SongCard, EmptyState
+│  └─ icons/                # MoodIcons(감정 아이콘 A/B/C), NavIcons(Figma 하단바 아이콘)
+├─ views/                   # HomeView, SearchView, LibraryView, SettingsView
+├─ picker/                  # 감정 아이콘 선택 페이지 (개발용)
 ├─ App.jsx
 └─ index.css
 ```

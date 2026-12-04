@@ -81,10 +81,17 @@ export async function searchSongs(term, { limit = 24, signal } = {}) {
  * 한국 음악을 앞쪽에, 해외 음악을 뒤쪽에 배치한다.
  */
 export async function searchMoodSongs({ koTerm, term }, { signal, maxKorean = 18, total = 30 } = {}) {
-  const [koResult, globalResult] = await Promise.allSettled([
+  const [first, globalResult] = await Promise.allSettled([
     searchSongs(koTerm, { limit: 50, signal }),
     searchSongs(term, { limit: 25, signal }),
   ])
+  // 요청이 몰려 한국 음악 검색만 실패하면(iTunes 요청 제한) 잠시 후 한 번 더 시도
+  let koResult = first
+  if (koResult.status === 'rejected' && koResult.reason?.name !== 'AbortError') {
+    await new Promise((r) => setTimeout(r, 800))
+    ;[koResult] = await Promise.allSettled([searchSongs(koTerm, { limit: 50, signal })])
+  }
+  if (koResult.reason?.name === 'AbortError') throw koResult.reason
   if (koResult.status === 'rejected' && globalResult.status === 'rejected') throw koResult.reason
 
   const all = [
@@ -97,4 +104,12 @@ export async function searchMoodSongs({ koTerm, term }, { signal, maxKorean = 18
   const korean = unique.filter((s) => s.isKorean).slice(0, maxKorean)
   const others = unique.filter((s) => !s.isKorean)
   return [...korean, ...others].slice(0, total)
+}
+
+/** 직접 검색: 한국 음악을 앞쪽에 배치 (같은 그룹 안에서는 관련도 순서 유지) */
+export async function searchByKeyword(term, { signal } = {}) {
+  const songs = await searchSongs(term, { limit: 40, signal })
+  const seen = new Set()
+  const unique = songs.filter((s) => !seen.has(s.id) && seen.add(s.id))
+  return [...unique.filter((s) => s.isKorean), ...unique.filter((s) => !s.isKorean)]
 }

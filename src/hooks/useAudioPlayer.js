@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 // 한 번에 한 곡만 재생되도록 하나의 Audio 객체를 공유
-export function useAudioPlayer() {
+export function useAudioPlayer(volume = 0.7) {
   const audioRef = useRef(null)
   const [playingId, setPlayingId] = useState(null)
   const [progress, setProgress] = useState(0)
 
   useEffect(() => {
     const audio = new Audio()
-    audio.volume = 0.7
     audioRef.current = audio
     const onTime = () => setProgress(audio.duration ? audio.currentTime / audio.duration : 0)
     const onEnd = () => {
@@ -23,6 +22,10 @@ export function useAudioPlayer() {
       audio.removeEventListener('ended', onEnd)
     }
   }, [])
+
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.volume = volume
+  }, [volume])
 
   const toggle = useCallback(
     (song) => {
