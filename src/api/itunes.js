@@ -48,7 +48,8 @@ export async function searchSongs(term, { limit = 24, signal } = {}) {
     media: 'music',
     entity: 'song',
     limit: String(limit),
-    country: 'KR',
+    // 한국(KR) 스토어는 음악 검색 결과가 0건이라 US 스토어 사용 (한글 검색어도 지원)
+    country: 'US',
   })
   const url = `${ENDPOINT}?${params}`
 
