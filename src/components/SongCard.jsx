@@ -2,6 +2,7 @@ export default function SongCard({ song, isPlaying, progress, isFavorite, onTogg
   return (
     <article className={`song-card ${isPlaying ? 'playing' : ''}`}>
       <div className="artwork-wrap">
+        {song.isKorean && <span className="k-badge" title="한국 음악">🇰🇷 K</span>}
         <img src={song.artwork} alt={`${song.album ?? song.title} 앨범 커버`} loading="lazy" />
         <button
           type="button"

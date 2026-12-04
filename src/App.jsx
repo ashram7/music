@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import MoodSelector from './components/MoodSelector'
 import SongGrid from './components/SongGrid'
 import { MOODS, DEFAULT_THEME } from './data/moods'
-import { searchSongs } from './api/itunes'
+import { searchMoodSongs } from './api/itunes'
 import { useLocalStorage } from './hooks/useLocalStorage'
 import { useAudioPlayer } from './hooks/useAudioPlayer'
 
@@ -16,7 +16,7 @@ export default function App() {
   const [favorites, setFavorites] = useLocalStorage('mood-music:favorites', [])
   const [tab, setTab] = useState('recommend')
   const [songs, setSongs] = useState([])
-  const [term, setTerm] = useState('')
+  const [terms, setTerms] = useState(null) // { koTerm, term }
   const [status, setStatus] = useState('idle') // idle | loading | done | error
   const [error, setError] = useState('')
   const abortRef = useRef(null)
@@ -35,18 +35,18 @@ export default function App() {
   }, [theme])
 
   const loadSongs = useCallback(
-    async (id, prevTerm) => {
+    async (id, prev) => {
       const m = MOODS.find((x) => x.id === id)
       if (!m) return
       abortRef.current?.abort()
       const controller = new AbortController()
       abortRef.current = controller
-      const nextTerm = pickRandom(m.terms, prevTerm)
-      setTerm(nextTerm)
+      const next = { koTerm: pickRandom(m.koTerms, prev?.koTerm), term: pickRandom(m.terms, prev?.term) }
+      setTerms(next)
       setStatus('loading')
       setError('')
       try {
-        const result = await searchSongs(nextTerm, { signal: controller.signal })
+        const result = await searchMoodSongs(next, { signal: controller.signal })
         setSongs(result)
         setStatus('done')
       } catch (err) {
@@ -120,11 +120,20 @@ export default function App() {
 
             {mood && (
               <div className="toolbar">
-                <span className="term">검색 키워드: <strong>{term}</strong></span>
+                <span className="term">
+                  {terms && (
+                    <>
+                      검색 키워드: <strong>🇰🇷 {terms.koTerm}</strong> · <strong>🌎 {terms.term}</strong>
+                    </>
+                  )}
+                  {status === 'done' && songs.length > 0 && (
+                    <> · 한국 음악 {songs.filter((s) => s.isKorean).length}곡 우선 표시</>
+                  )}
+                </span>
                 <button
                   type="button"
                   className="refresh-btn"
-                  onClick={() => loadSongs(moodId, term)}
+                  onClick={() => loadSongs(moodId, terms)}
                   disabled={status === 'loading'}
                 >
                   🔄 다른 곡 추천

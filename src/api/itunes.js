@@ -1,4 +1,12 @@
 const ENDPOINT = 'https://itunes.apple.com/search'
+const HANGUL = /[가-힣]/
+const KOREAN_GENRES = new Set(['K-Pop', 'Trot'])
+
+// 장르가 K-Pop/트로트이거나 곡·가수·앨범 이름에 한글이 있으면 한국 음악으로 판단
+export function isKoreanItem(item) {
+  if (KOREAN_GENRES.has(item.primaryGenreName)) return true
+  return HANGUL.test(`${item.trackName ?? ''}${item.artistName ?? ''}${item.collectionName ?? ''}`)
+}
 
 function toSong(item) {
   return {
@@ -11,6 +19,7 @@ function toSong(item) {
     previewUrl: item.previewUrl,
     trackUrl: item.trackViewUrl,
     genre: item.primaryGenreName,
+    isKorean: isKoreanItem(item),
   }
 }
 
@@ -63,9 +72,29 @@ export async function searchSongs(term, { limit = 24, signal } = {}) {
     data = await jsonp(url)
   }
 
-  // 미리듣기가 있는 곡만, 중복 제거
+  // 미리듣기가 있는 곡만
+  return (data.results ?? []).filter((item) => item.previewUrl && item.trackId).map(toSong)
+}
+
+/**
+ * 한국 키워드와 해외 키워드로 동시에 검색한 뒤
+ * 한국 음악을 앞쪽에, 해외 음악을 뒤쪽에 배치한다.
+ */
+export async function searchMoodSongs({ koTerm, term }, { signal, maxKorean = 18, total = 30 } = {}) {
+  const [koResult, globalResult] = await Promise.allSettled([
+    searchSongs(koTerm, { limit: 50, signal }),
+    searchSongs(term, { limit: 25, signal }),
+  ])
+  if (koResult.status === 'rejected' && globalResult.status === 'rejected') throw koResult.reason
+
+  const all = [
+    ...(koResult.status === 'fulfilled' ? koResult.value : []),
+    ...(globalResult.status === 'fulfilled' ? globalResult.value : []),
+  ]
   const seen = new Set()
-  return (data.results ?? [])
-    .filter((item) => item.previewUrl && item.trackId && !seen.has(item.trackId) && seen.add(item.trackId))
-    .map(toSong)
+  const unique = all.filter((s) => !seen.has(s.id) && seen.add(s.id))
+
+  const korean = unique.filter((s) => s.isKorean).slice(0, maxKorean)
+  const others = unique.filter((s) => !s.isKorean)
+  return [...korean, ...others].slice(0, total)
 }
